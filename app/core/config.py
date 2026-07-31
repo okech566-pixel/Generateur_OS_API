@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import List
 
 from pydantic_settings import BaseSettings
+from pydantic import model_validator
 
 
 class Settings(BaseSettings):
@@ -24,6 +25,16 @@ class Settings(BaseSettings):
     @property
     def backup_path(self) -> Path:
         return Path(self.BACKUP_DIR)
+
+    @model_validator(mode="after")
+    def _normalize_database_url(self) -> "Settings":
+        url = self.DATABASE_URL
+        if url.startswith("postgresql+psycopg2://"):
+            url = url.replace("postgresql+psycopg2://", "postgresql+psycopg://", 1)
+        elif url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+        self.DATABASE_URL = url
+        return self
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "case_sensitive": True}
 
