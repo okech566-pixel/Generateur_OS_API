@@ -7,19 +7,19 @@ API REST pour Generateur OS — application de gestion d'ordres de service.
 - Python 3.13+
 - FastAPI
 - SQLAlchemy 2.x
-- PostgreSQL (production) / SQLite (d\u00e9veloppement)
-- Alembic
+- PostgreSQL (Neon compatible)
+- Alembic (migrations versionnées)
 - Pydantic v2
 - Uvicorn
 
 ## Installation
 
 ```bash
-# Cloner le d\u00e9p\u00f4t
+# Cloner le dépôt
 git clone https://github.com/votre-compte/Generateur_OS_API.git
 cd Generateur_OS_API
 
-# Cr\u00e9er un environnement virtuel
+# Créer un environnement virtuel
 python -m venv .venv
 
 # Activer l'environnement
@@ -28,43 +28,43 @@ python -m venv .venv
 # Linux / macOS :
 source .venv/bin/activate
 
-# Installer les d\u00e9pendances
+# Installer les dépendances
 pip install -r requirements.txt
 
 # Configurer les variables d'environnement
 cp .env.example .env
-# \u00c9diter .env avec vos param\u00e8tres (PostgreSQL ou SQLite)
+# Éditer .env avec vos paramètres PostgreSQL (Neon)
 ```
 
 ## Configuration
 
-### Avec PostgreSQL (production)
+### Avec PostgreSQL (production — Neon)
 
 ```bash
-# \u00c9diter .env
-DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/generateur_os
-
-# Cr\u00e9er la base de donn\u00e9es
-psql -U postgres -c "CREATE DATABASE generateur_os;"
+# Éditer .env
+DATABASE_URL=postgresql+psycopg://user:password@ep-example-123456.eu-west-2.aws.neon.tech/generateur_os
 ```
 
-### Avec SQLite (d\u00e9veloppement rapide)
+### Avec SQLite (développement rapide)
 
 ```bash
-# \u00c9diter .env
+# Éditer .env
 DATABASE_URL=sqlite:///./app.db
 ```
 
-## D\u00e9marrage
+## Démarrage (production)
 
 ```bash
-# Appliquer les migrations
-alembic upgrade head
+# 1. Initialiser la base de données (création + tables)
+python scripts/init_db.py
 
-# Cr\u00e9er le compte admin
+# 2. Appliquer les migrations versionnées
+python scripts/migrate.py
+
+# 3. Créer le compte administrateur
 python scripts/seed.py
 
-# Lancer le serveur de d\u00e9veloppement
+# 4. Lancer le serveur
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -72,13 +72,21 @@ L'API est accessible sur [http://localhost:8000](http://localhost:8000).
 
 Documentation interactive : [http://localhost:8000/docs](http://localhost:8000/docs)
 
+## Scripts
+
+| Script | Rôle |
+|--------|------|
+| `scripts/init_db.py` | Vérifie/crée la base PostgreSQL, initialise les tables |
+| `scripts/migrate.py` | Applique les migrations Alembic (`alembic upgrade head`) |
+| `scripts/seed.py` | Crée le compte admin (`admin / admin123`) |
+
 ## Tests
 
 ```bash
-# Ex\u00e9cuter tous les tests
+# Exécuter tous les tests
 pytest tests/ -v
 
-# Ex\u00e9cuter une cat\u00e9gorie sp\u00e9cifique
+# Exécuter une catégorie spécifique
 pytest tests/test_marches.py -v
 pytest tests/test_ordres_service.py -v
 pytest tests/test_auth.py -v
@@ -88,7 +96,7 @@ pytest tests/test_auth.py -v
 
 Seuls les endpoints `/api/auth/login` et `/api/health` sont publics.
 
-Tous les autres endpoints n\u00e9cessitent un token JWT obtenu via :
+Tous les autres endpoints nécessitent un token JWT obtenu via :
 
 ```bash
 curl -X POST http://localhost:8000/api/auth/login \
@@ -98,50 +106,50 @@ curl -X POST http://localhost:8000/api/auth/login \
 
 Utiliser le token dans le header `Authorization: Bearer <token>`.
 
-## R\u00f4les et permissions
+## Rôles et permissions
 
-| R\u00f4le | Permissions |
+| Rôle | Permissions |
 |-----------|-------------|
-| Administrateur | CRUD complet (march\u00e9s, OS, utilisateurs, param\u00e8tres, logs) |
-| Agent | CRUD complet (march\u00e9s, OS), lecture param\u00e8tres |
-| Lecture seule | Lecture seule (march\u00e9s, OS, param\u00e8tres) |
+| Administrateur | CRUD complet (marchés, OS, utilisateurs, paramètres, logs) |
+| Agent | CRUD complet (marchés, OS), lecture paramètres |
+| Lecture seule | Lecture seule (marchés, OS, paramètres) |
 
 ## API
 
-### Sant\u00e9
+### Santé
 
-| M\u00e9thode | URL | Description |
+| Méthode | URL | Description |
 |-----------|-----|-------------|
 | GET | `/api/health` | Statut du service |
 
 ### Authentification
 
-| M\u00e9thode | URL | Description |
+| Méthode | URL | Description |
 |-----------|-----|-------------|
 | POST | `/api/auth/login` | Connexion |
-| POST | `/api/auth/refresh` | Rafra\u00eechir le token |
-| POST | `/api/auth/logout` | D\u00e9connexion |
+| POST | `/api/auth/refresh` | Rafraîchir le token |
+| POST | `/api/auth/logout` | Déconnexion |
 | GET | `/api/auth/me` | Profil utilisateur |
 
-### March\u00e9s
+### Marchés
 
-| M\u00e9thode | URL | Description |
+| Méthode | URL | Description |
 |-----------|-----|-------------|
-| GET | `/api/marches` | Liste pagin\u00e9e avec recherche et tri |
-| GET | `/api/marches/{id}` | D\u00e9tail d'un march\u00e9 |
-| POST | `/api/marches` | Cr\u00e9er un march\u00e9 |
-| PUT | `/api/marches/{id}` | Modifier un march\u00e9 |
-| DELETE | `/api/marches/{id}` | Supprimer un march\u00e9 |
+| GET | `/api/marches` | Liste paginée avec recherche et tri |
+| GET | `/api/marches/{id}` | Détail d'un marché |
+| POST | `/api/marches` | Créer un marché |
+| PUT | `/api/marches/{id}` | Modifier un marché |
+| DELETE | `/api/marches/{id}` | Supprimer un marché |
 
 ### Ordres de service
 
-| M\u00e9thode | URL | Description |
+| Méthode | URL | Description |
 |-----------|-----|-------------|
-| GET | `/api/ordres-service` | Liste pagin\u00e9e avec recherche, filtres et tri |
+| GET | `/api/ordres-service` | Liste paginée avec recherche, filtres et tri |
 | GET | `/api/ordres-service/stats` | Statistiques par type |
-| GET | `/api/ordres-service/recent` | Derniers OS cr\u00e9\u00e9s |
-| GET | `/api/ordres-service/{id}` | D\u00e9tail d'un OS |
-| POST | `/api/ordres-service` | Cr\u00e9er un OS |
+| GET | `/api/ordres-service/recent` | Derniers OS créés |
+| GET | `/api/ordres-service/{id}` | Détail d'un OS |
+| POST | `/api/ordres-service` | Créer un OS |
 | PUT | `/api/ordres-service/{id}` | Modifier un OS |
 | DELETE | `/api/ordres-service/{id}` | Supprimer un OS |
 
@@ -151,27 +159,27 @@ Utiliser le token dans le header `Authorization: Bearer <token>`.
 app/
 ├── api/           # Routeurs FastAPI
 ├── auth/          # Authentification JWT
-├── core/          # Configuration, s\u00e9curit\u00e9
+├── core/          # Configuration, sécurité
 ├── database/      # Base SQLAlchemy, session
-├── models/        # Mod\u00e8les SQLAlchemy
-├── schemas/       # Sch\u00e9mas Pydantic
-├── services/      # Logique m\u00e9tier
-├── repositories/  # Acc\u00e8s aux donn\u00e9es (CRUD)
+├── models/        # Modèles SQLAlchemy
+├── schemas/       # Schémas Pydantic
+├── services/      # Logique métier
+├── repositories/  # Accès aux données (CRUD)
 ├── utils/         # Utilitaires
-└── main.py        # Point d'entr\u00e9e FastAPI
+└── main.py        # Point d'entrée FastAPI
 
-tests/             # Tests pytest
 migrations/        # Migrations Alembic
-scripts/           # Scripts utilitaires (seed)
+scripts/           # Scripts d'initialisation
+tests/             # Tests pytest
 ```
 
-## D\u00e9ploiement
+## Déploiement
 
-### Render / Railway
+### Render
 
-1. Connecter le d\u00e9p\u00f4t GitHub
-2. D\u00e9finir les variables d'environnement (voir `.env.example`)
-3. Commande de d\u00e9marrage : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+1. Connecter le dépôt GitHub
+2. Définir les variables d'environnement (voir `.env.example`)
+3. Commande de démarrage : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 
 ### Docker
 
