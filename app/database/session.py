@@ -16,10 +16,14 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 def ensure_database_exists():
     if "postgresql" not in settings.DATABASE_URL:
         return
+    if ".neon.tech" in settings.DATABASE_URL:
+        logger.info("Neon detected: creation de base non applicable.")
+        check_database_connection()
+        return
     url = urlparse(settings.DATABASE_URL)
     db_name = url.path.lstrip("/")
     default_url = (
-        f"postgresql+psycopg2://{url.username}:{url.password}"
+        f"postgresql+psycopg://{url.username}:{url.password}"
         f"@{url.hostname}:{url.port}/postgres"
     )
     try:
@@ -37,8 +41,8 @@ def ensure_database_exists():
                 logger.info("Base de donnees '%s' existe deja.", db_name)
         eng.dispose()
     except Exception as exc:
-        logger.warning(
-            "Impossible de verifier/créer la base '%s' : %s",
+        logger.error(
+            "Impossible de verifier/creer la base '%s' : %s",
             db_name, exc,
         )
 
@@ -49,6 +53,17 @@ def init_tables():
         Base.metadata.create_all(bind=engine)
     except Exception as exc:
         logger.warning("Impossible de creer les tables : %s", exc)
+
+
+def check_database_connection() -> bool:
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        logger.info("Connexion a la base de donnees etablie.")
+        return True
+    except Exception as exc:
+        logger.critical("Impossible de se connecter a la base de donnees : %s", exc)
+        return False
 
 
 def get_db():

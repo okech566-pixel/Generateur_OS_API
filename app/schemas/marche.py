@@ -7,8 +7,10 @@ from pydantic import BaseModel, field_validator
 class MarcheCreate(BaseModel):
     numero_marche: str
     objet_marche: str = ""
-    nom_societe: str = ""
-    nom_gerant: str = ""
+    societe: str = ""
+    gerant: str = ""
+    directeur: str = ""
+    date_creation: str = ""
 
     @field_validator("numero_marche")
     @classmethod
@@ -21,8 +23,10 @@ class MarcheCreate(BaseModel):
 class MarcheUpdate(BaseModel):
     numero_marche: str | None = None
     objet_marche: str | None = None
-    nom_societe: str | None = None
-    nom_gerant: str | None = None
+    societe: str | None = None
+    gerant: str | None = None
+    directeur: str | None = None
+    date_creation: str | None = None
 
     @field_validator("numero_marche")
     @classmethod
@@ -36,8 +40,10 @@ class MarcheResponse(BaseModel):
     id: uuid.UUID
     numero_marche: str
     objet_marche: str
-    nom_societe: str
-    nom_gerant: str
+    societe: str
+    gerant: str
+    directeur: str
+    date_creation: str
     created_at: datetime | None = None
     updated_at: datetime | None = None
     ordres_service: list["OrdreServiceResponse"] | None = None

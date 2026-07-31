@@ -20,6 +20,7 @@ __pycache__/
 *.sqlite3
 test.db
 backups/
+_migration_temp.db
 
 # Testing
 .pytest_cache/

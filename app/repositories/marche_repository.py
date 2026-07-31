@@ -8,7 +8,7 @@ from app.schemas.marche import MarcheCreate, MarcheUpdate
 
 
 class MarcheRepository(BaseRepository[Marche, MarcheCreate, MarcheUpdate]):
-    search_fields = ["numero_marche", "objet_marche", "nom_societe", "nom_gerant"]
+    search_fields = ["numero_marche", "objet_marche", "societe", "gerant", "directeur"]
 
     def __init__(self, db: Session):
         super().__init__(Marche, db)

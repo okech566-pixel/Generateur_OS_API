@@ -41,13 +41,17 @@ def test_create_marche(client, db_session):
     token = _get_token(client)
     resp = client.post(
         "/api/marches",
-        json={"numero_marche": "M2025-001", "objet_marche": "Travaux route", "nom_societe": "Batimat", "nom_gerant": "M. Dupont"},
+        json={"numero_marche": "M2025-001", "objet_marche": "Travaux route", "societe": "Batimat", "gerant": "M. Dupont", "directeur": "M. Martin", "date_creation": "01/01/2025"},
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 201
     data = resp.json()
     assert data["success"] is True
     assert data["data"]["numero_marche"] == "M2025-001"
+    assert data["data"]["societe"] == "Batimat"
+    assert data["data"]["gerant"] == "M. Dupont"
+    assert data["data"]["directeur"] == "M. Martin"
+    assert data["data"]["date_creation"] == "01/01/2025"
 
 
 def test_create_marche_duplicate(client, db_session):
@@ -114,6 +118,28 @@ def test_update_marche(client, db_session):
     )
     assert resp.status_code == 200
     assert resp.json()["data"]["objet_marche"] == "Nouvel objet"
+
+
+def test_update_marche_new_fields(client, db_session):
+    _create_admin(db_session)
+    token = _get_token(client)
+    create_resp = client.post(
+        "/api/marches",
+        json={"numero_marche": "M2025-030", "societe": "Batimat"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    marche_id = create_resp.json()["data"]["id"]
+    resp = client.put(
+        f"/api/marches/{marche_id}",
+        json={"societe": "Sotraco", "gerant": "M. Ali", "directeur": "Mme Zohra", "date_creation": "15/02/2025"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["societe"] == "Sotraco"
+    assert data["gerant"] == "M. Ali"
+    assert data["directeur"] == "Mme Zohra"
+    assert data["date_creation"] == "15/02/2025"
 
 
 def test_update_marche_not_found(client, db_session):

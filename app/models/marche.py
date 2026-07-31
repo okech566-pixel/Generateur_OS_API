@@ -12,8 +12,10 @@ class Marche(UUIDMixin, Base):
 
     numero_marche: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     objet_marche: Mapped[str] = mapped_column(String(500), nullable=False, default="")
-    nom_societe: Mapped[str] = mapped_column(String(255), default="")
-    nom_gerant: Mapped[str] = mapped_column(String(255), default="")
+    societe: Mapped[str] = mapped_column(String(255), default="")
+    gerant: Mapped[str] = mapped_column(String(255), default="")
+    directeur: Mapped[str] = mapped_column(String(255), default="")
+    date_creation: Mapped[str] = mapped_column(String(50), default="")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

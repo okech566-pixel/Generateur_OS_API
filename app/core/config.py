@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
 
-    DATABASE_URL: str = "postgresql+psycopg2://user:password@localhost:5432/generateur_os"
+    DATABASE_URL: str = "postgresql+psycopg://user:password@localhost:5432/generateur_os"
 
     SECRET_KEY: str = "change-me-in-production"
     ALGORITHM: str = "HS256"
